@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TUGAS JARKOM T521 - Kamarul Arifin Muzaffar</title>
+  <<link rel="stylesheet" href="style.css">>
+</head>
+<body>
+  <!-- Header -->
+  <div class="header">
+    <h1>TUGAS JARKOM T521</h1>
+    <h2>KAMARUL ARIFIN MUZAFFAR</h2>
+    <h3>XI TJKT 1</h3>
+  </div>
+
+  <div class="container">
+    <h2 class="konverter-title">🔗 Konverter Bilangan</h2>
+    <p class="subtitle">Mendukung bilangan besar & negatif (BigInt). Pilih mode di bawah.</p>
+
+    <div class="card">
+      <label for="mode">Pilih Mode Konversi</label>
+      <select id="mode" onchange="updatePlaceholder()">
+        <option value="dec-bin">Desimal → Biner</option>
+        <option value="bin-dec">Biner → Desimal</option>
+        <option value="dec-hex">Desimal → Hexadecimal</option>
+        <option value="hex-dec">Hexadecimal → Desimal</option>
+        <option value="bin-hex">Biner → Hexadecimal</option>
+        <option value="hex-bin">Hexadecimal → Biner</option>
+      </select>
+
+      <label for="inputNumber">Masukkan Bilangan</label>
+      <div class="input-group">
+        <input type="text" id="inputNumber" placeholder="Masukkan angka...">
+        <button onclick="convert()">Konversi</button>
+      </div>
+      <p id="error" class="error"></p>
+
+      <div class="options">
+        <label><input type="checkbox" id="group4"> Kelompokkan per 4 digit</label>
+        <label><input type="checkbox" id="showPrefix"> Tampilkan prefix (0b / 0x)</label>
+      </div>
+
+      <div class="result-card">
+        <h3>Hasil</h3>
+        <div id="result">-</div>
+        <div class="btn-group">
+          <button onclick="copyResult()">Salin</button>
+          <button onclick="clearAll()">Bersihkan</button>
+        </div>
+      </div>
+    </div>
+
+    <footer>✨ Dibuat dengan ❤️ - Konversi menggunakan <b>BigInt</b></footer>
+  </div>
+
+  <script>
+    function isIntegerString(str) {
+      return /^-?\d+$/.test(str);
+    }
+    function isBinaryString(str) {
+      return /^[01]+$/.test(str);
+    }
+    function isHexString(str) {
+      return /^[0-9a-fA-F]+$/.test(str);
+    }
+
+    function updatePlaceholder() {
+      const mode = document.getElementById("mode").value;
+      const input = document.getElementById("inputNumber");
+      if (mode === "dec-bin" || mode === "dec-hex") {
+        input.placeholder = "Masukkan bilangan desimal...";
+      } else if (mode === "bin-dec" || mode === "bin-hex") {
+        input.placeholder = "Masukkan bilangan biner (0/1)...";
+      } else if (mode === "hex-dec" || mode === "hex-bin") {
+        input.placeholder = "Masukkan bilangan hex (0-9 A-F)...";
+      }
+    }
+
+    function convert() {
+      const mode = document.getElementById("mode").value;
+      const input = document.getElementById("inputNumber").value.trim();
+      const errorEl = document.getElementById("error");
+      const resultEl = document.getElementById("result");
+      errorEl.textContent = "";
+
+      if (!input) {
+        errorEl.textContent = "Input tidak boleh kosong!";
+        resultEl.textContent = "-";
+        return;
+      }
+
+      let result = "";
+      try {
+        switch (mode) {
+          case "dec-bin":
+            if (!isIntegerString(input)) throw "Masukkan bilangan bulat desimal.";
+            result = BigInt(input).toString(2);
+            break;
+
+          case "bin-dec":
+            if (!isBinaryString(input)) throw "Masukkan hanya digit biner (0/1).";
+            result = BigInt("0b" + input).toString(10);
+            break;
+
+          case "dec-hex":
+            if (!isIntegerString(input)) throw "Masukkan bilangan bulat desimal.";
+            result = BigInt(input).toString(16).toUpperCase();
+            break;
+
+          case "hex-dec":
+            if (!isHexString(input)) throw "Masukkan digit hex valid (0-9 A-F).";
+            result = BigInt("0x" + input).toString(10);
+            break;
+
+          case "bin-hex":
+            if (!isBinaryString(input)) throw "Masukkan hanya digit biner (0/1).";
+            result = BigInt("0b" + input).toString(16).toUpperCase();
+            break;
+
+          case "hex-bin":
+            if (!isHexString(input)) throw "Masukkan digit hex valid (0-9 A-F).";
+            result = BigInt("0x" + input).toString(2);
+            break;
+        }
+
+        // grouping per 4 digit
+        if (document.getElementById("group4").checked) {
+          result = result.replace(/(.{4})/g, "$1 ").trim();
+        }
+
+        // prefix
+        if (document.getElementById("showPrefix").checked) {
+          if (mode.includes("bin")) result = "0b " + result;
+          else if (mode.includes("hex")) result = "0x " + result;
+        }
+
+        resultEl.textContent = result;
+      } catch (err) {
+        errorEl.textContent = err;
+        resultEl.textContent = "-";
+      }
+    }
+
+    function copyResult() {
+      const result = document.getElementById("result").textContent;
+      if (result && result !== "-") {
+        navigator.clipboard.writeText(result);
+        alert("Hasil disalin!");
+      }
+    }
+
+    function clearAll() {
+      document.getElementById("inputNumber").value = "";
+      document.getElementById("result").textContent = "-";
+      document.getElementById("error").textContent = "";
+    }
+  </script>
+</body>
+</html>
